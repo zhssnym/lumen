@@ -260,6 +260,11 @@ class App:
         self.root.destroy()
 
 def run():
+    try:
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Lumen.MonitorControl")
+    except Exception:
+        pass
     root = tk.Tk()
     app = App(root)
     root.protocol("WM_DELETE_WINDOW", app.close)
