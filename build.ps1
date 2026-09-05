@@ -1,4 +1,7 @@
-# Builds dist\Lumen.exe (single-file, no console window) with PyInstaller.
+# Builds the Lumen release artifacts into dist\:
+#   Lumen.exe                        portable single-file app (PyInstaller)
+#   Lumen-v<ver>-windows-x64.zip     the portable exe plus README
+#   Lumen-Setup-v<ver>.exe           installer (Inno Setup, skipped if ISCC.exe is not installed)
 # Usage:  .\build.ps1
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
@@ -16,5 +19,24 @@ $ver = (python -c "import src; print(src.__version__)").Trim()
 $zip = Join-Path $PSScriptRoot "dist\Lumen-v$ver-windows-x64.zip"
 Compress-Archive -Path $exe, (Join-Path $PSScriptRoot "README.md") -DestinationPath $zip -Force
 
+$outputs = @($exe, $zip)
+
+# Installer: use Inno Setup if it is installed (winget install JRSoftware.InnoSetup).
+$iscc = @(
+    "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
+    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+    "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
+
+if ($iscc) {
+    & $iscc /Q "/DAppVersion=$ver" (Join-Path $PSScriptRoot "installer.iss")
+    if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+    $setup = Join-Path $PSScriptRoot "dist\Lumen-Setup-v$ver.exe"
+    if (-not (Test-Path $setup)) { throw "Installer build failed: $setup not found" }
+    $outputs += $setup
+} else {
+    Write-Warning "Inno Setup not found, skipping installer. Install it with: winget install JRSoftware.InnoSetup"
+}
+
 "Built:"
-Get-Item $exe, $zip | Format-Table Name, @{n="Size (MB)"; e={[math]::Round($_.Length / 1MB, 2)}} -AutoSize
+Get-Item $outputs | Format-Table Name, @{n="Size (MB)"; e={[math]::Round($_.Length / 1MB, 2)}} -AutoSize

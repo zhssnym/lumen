@@ -8,8 +8,12 @@ than being a software overlay. I created this for myself, but maybe it's usefull
 
 ## Download
 
-Grab the latest `Lumen.exe` from the [Releases page](https://github.com/zhssnym/lumen/releases). 
-It is a single portable file, so there is nothing to install: put it anywhere and run it. 
+Head to the [Releases page](https://github.com/zhssnym/lumen/releases) and pick one:
+
+- **`Lumen-Setup-vX.Y.exe`** (recommended): installer. Adds a Start Menu entry, an optional desktop 
+  shortcut, and an uninstaller in *Apps & Features*. Installs per-user by default, so no admin prompt.
+- **`Lumen.exe`**: portable single file. Nothing to install, put it anywhere and run it.
+
 Windows 10/11 x64 only, since the app talks to the monitor through the Windows DDC/CI API (`dxva2`).
 
 The executable is not code-signed, so Windows SmartScreen may show an "unrecognised app" warning 
@@ -29,4 +33,6 @@ python Lumen.pyw
 .\build.ps1
 ```
 
-This installs PyInstaller, builds `dist\Lumen.exe` from `Lumen.spec`, and zips it alongside the README.
+This installs PyInstaller, builds `dist\Lumen.exe` from `Lumen.spec`, zips it alongside the README, and, 
+if [Inno Setup](https://jrsoftware.org/isinfo.php) is installed (`winget install JRSoftware.InnoSetup`), 
+compiles `installer.iss` into `dist\Lumen-Setup-vX.Y.exe`.
