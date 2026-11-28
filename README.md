@@ -1,38 +1,32 @@
 # Lumen Monitor Control
 
-A friendly app for adjusting your monitor's hardware settings, such as brightness, contrast, 
-colour, volume, input source, picture mode, and more, without having to press the buttons on 
-your monitor. It communicates with the display over **DDC/CI** (the same channel used by the 
-physical OSD buttons), so the changes are applied directly to the monitor's hardware rather 
-than being a software overlay. I created this for myself, but maybe it's usefull for you too.
+A small Windows app that changes your monitor's own settings from the desktop.
 
-## Download
+## What it does
 
-Head to the [Releases page](https://github.com/zhssnym/lumen/releases) and pick one:
+Lumen adjusts the settings that you usually change with the buttons on the monitor:
+brightness, contrast, colour, volume, input source, picture mode, and more. You move a
+slider in a window, and the monitor changes.
 
-- **`Lumen-Setup-vX.Y.exe`** (recommended): installer. Adds a Start Menu entry, an optional desktop 
-  shortcut, and an uninstaller in *Apps & Features*. Installs per-user by default, so no admin prompt.
-- **`Lumen.exe`**: portable single file. Nothing to install, put it anywhere and run it.
+I made it for myself. The buttons on most monitors are small, hidden at the back, and slow to
+use through their menus. I wanted to change brightness or the input source in a second,
+without reaching behind the screen. Maybe it is useful for you too.
 
-Windows 10/11 x64 only, since the app talks to the monitor through the Windows DDC/CI API (`dxva2`).
+## How it works
 
-The executable is not code-signed, so Windows SmartScreen may show an "unrecognised app" warning 
-the first time you run it. Click **More info** then **Run anyway**.
+Most monitors can receive commands from the computer over the same cable that carries the
+picture. This is the same channel that the monitor's own buttons use. Lumen sends its changes
+over that channel, so the monitor itself changes its settings. It is not a dimmed layer on
+top of the screen.
 
-## Run from source
+When it starts, Lumen asks each connected monitor which settings it supports, and then
+shows controls for those settings only. Two monitors from different brands can show
+different controls.
 
-Requires Python 3.10+ (tkinter included, no third-party packages needed):
+## Where it stands
 
-```
-python Lumen.pyw
-```
+Lumen works and is ready to use. Version 1.0 is available as a Windows installer and as a
+single portable file, on the
+[Releases page](https://github.com/zhssnym/lumen/releases). It runs on Windows 10 and 11.
 
-## Build the executable yourself
-
-```
-.\build.ps1
-```
-
-This installs PyInstaller, builds `dist\Lumen.exe` from `Lumen.spec`, zips it alongside the README, and, 
-if [Inno Setup](https://jrsoftware.org/isinfo.php) is installed (`winget install JRSoftware.InnoSetup`), 
-compiles `installer.iss` into `dist\Lumen-Setup-vX.Y.exe`.
+Technical docs: docs/
